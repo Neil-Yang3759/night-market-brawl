@@ -16,9 +16,9 @@ header{width:100%;max-width:1240px;padding:10px 16px 4px;display:flex;align-item
 h1{margin:0;font-size:clamp(28px,5vw,42px);line-height:1.05;font-weight:900;color:var(--gold);text-shadow:3px 3px 0 var(--hot)}
 header p{margin:0;color:var(--dim);font-size:15px}
 main{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 10px 10px;min-height:0;gap:8px}
-#wrap{position:relative;width:min(100%,calc((100vh - 120px)*16/9),1240px);aspect-ratio:16/9;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #3b2160,0 0 0 9px #0d0619,0 20px 60px #000}
+#wrap{position:relative;width:min(100%,calc((100vh - 120px)*16/9),calc((100dvh - 120px)*16/9),1240px);aspect-ratio:16/9;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #3b2160,0 0 0 9px #0d0619,0 20px 60px #000}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-#over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:20px;background:rgba(14,5,28,.78)}
+#over{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:20px;background:rgba(14,5,28,.78)}
 #over[hidden]{display:none}
 #over h2{margin:0;font-size:clamp(34px,7vw,60px);line-height:1.05;font-weight:900;color:var(--gold);text-shadow:4px 4px 0 var(--hot)}
 #over p{margin:0;max-width:40ch}
@@ -28,33 +28,49 @@ button{font:inherit;font-weight:900;cursor:pointer}
 #go{font-size:22px;min-height:52px;padding:8px 34px;border:0;border-radius:8px;background:var(--hot);color:#fff;box-shadow:0 5px 0 #8c1235}
 #go:active{transform:translateY(3px);box-shadow:0 2px 0 #8c1235}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-#pad{display:none;width:100%;max-width:1240px;justify-content:space-between;gap:10px;padding:0 4px}
-#pad div{display:grid;gap:6px}
-#dir{grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,52px)}
-#act{grid-template-columns:repeat(4,60px)}
-#pad button{border:0;border-radius:12px;background:#2d1a4d;color:var(--ink);font-size:20px;touch-action:none}
-#pad button.on{background:var(--hot)}
-#act button{height:60px;border-radius:50%}
-@media(pointer:coarse){#pad{display:flex}}
+/* touch controls */
+#tc{display:none;position:absolute;inset:0;pointer-events:none;z-index:1}
+.touch #tc{display:block}
+#jz{position:absolute;left:0;top:0;bottom:0;width:48%;pointer-events:auto;touch-action:none}
+#joy{position:absolute;width:min(130px,26vh);aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.28);left:4%;bottom:6%;transform:translate(0,0)}
+#knob{position:absolute;left:50%;top:50%;width:44%;aspect-ratio:1;margin:-22% 0 0 -22%;border-radius:50%;background:rgba(255,255,255,.4)}
+#joy.run #knob{background:var(--hot)}
+#btns{position:absolute;right:3%;bottom:5%;display:grid;grid-template-columns:repeat(3,min(62px,14vh));grid-template-rows:repeat(2,min(62px,14vh));gap:min(10px,2vh);pointer-events:auto;touch-action:none}
+#btns button{border:2px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(36,18,56,.55);color:#fff;font-size:min(19px,4.4vh);font-weight:900;touch-action:none;padding:0;-webkit-tap-highlight-color:transparent}
+#btns button.on{background:var(--hot);border-color:#fff}
+#btns [data-k=hvy]{background:rgba(255,61,110,.45)}
+#rot{display:none;position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000a;color:var(--gold);padding:4px 12px;border-radius:999px;font-size:13px;z-index:2;white-space:nowrap}
+@media(orientation:portrait){.touch #rot{display:block}}
+.tonly{display:none}.touch .tonly{display:block}.touch .konly{display:none}
+.touch body{overscroll-behavior:none}
+.touch #wrap{touch-action:none;-webkit-user-select:none}
+@media(max-height:520px){.touch header{display:none}.touch main{padding:4px}.touch #wrap{width:min(100%,calc((100dvh - 8px)*16/9))}}
+#fs{display:none}.touch #fs.ok{display:inline-block}
+.touch #keys{display:none}
+@media(orientation:portrait){.touch main{justify-content:flex-start;padding-top:8px}.touch #tc{position:fixed;top:auto;height:44vh;height:44dvh}.touch #jz{width:50%}.touch #joy{width:36vw;left:6vw;bottom:9vh}.touch #btns{grid-template-columns:repeat(3,18vw);grid-template-rows:repeat(2,18vw);gap:3vw;right:5vw;bottom:9vh}.touch #btns button{font-size:5.2vw}}
+@media(max-height:520px){#over{gap:6px;padding:10px}#over h2{font-size:30px}#over p{font-size:13px!important;max-width:60ch}#go{min-height:44px;font-size:18px;padding:6px 26px}}
 #snd{display:flex;gap:8px;margin-left:auto}#snd button{min-height:40px;padding:4px 14px;border:1px solid #4a2d78;border-radius:999px;background:#241238;color:var(--ink);font-size:15px}#snd button[aria-pressed=false]{color:var(--dim);text-decoration:line-through}
 </style>
 </head>
 <body>
-<header><h1>夜市大亂鬥</h1><p>大叔穿著藍白拖，一路從夜市頭打到夜市尾</p><div id="snd"><button id="sfxB" type="button"></button><button id="musB" type="button"></button></div></header>
+<header><h1>夜市大亂鬥</h1><p>大叔穿著藍白拖，一路從夜市頭打到夜市尾</p><div id="snd"><button id="fs" type="button">全螢幕</button><button id="sfxB" type="button"></button><button id="musB" type="button"></button></div></header>
 <main>
 <div id="wrap">
 <canvas id="c" width="960" height="540" aria-label="遊戲畫面"></canvas>
+<div id="tc" aria-hidden="true">
+ <div id="jz"><div id="joy"><div id="knob"></div></div></div>
+ <div id="btns"><button data-k="pick" type="button">撿</button><button data-k="jump" type="button">跳</button><button data-k="upc" type="button">上勾</button><button data-k="atk" type="button">輕</button><button data-k="hvy" type="button">重</button><span></span></div>
+</div>
+<div id="rot">橫放手機玩起來更順手</div>
 <div id="over">
  <h2 id="ttl">夜市大亂鬥</h2>
  <p id="msg">混混佔領了夜市！一路往右打，打連段、把人舉起來甩、撿板凳雨傘當武器。</p>
- <div id="keys"><span><kbd>←↑↓→</kbd> 移動（連按兩下跑步）</span><span><kbd>A</kbd>/<kbd>J</kbd> 輕拳</span><span><kbd>S</kbd>/<kbd>K</kbd> 重拳</span><span><kbd>A+S</kbd> 上勾拳</span><span><kbd>空白</kbd>/<kbd>D</kbd> 跳</span><span><kbd>F</kbd>/<kbd>L</kbd> 撿／丟武器</span><span><kbd>M</kbd> 音樂開關</span></div>
- <p style="font-size:14px;color:var(--dim)">七連擊：AAAA SSS・球場關：打球或丟人進球門／籃框得分，F 撿球投籃・走進敵人自動舉起，舉著按 A 砸地、按 S 甩出去・跑步中按 S 衝上天，空中連按繼續追打</p>
+ <div id="keys" class="konly"><span><kbd>←↑↓→</kbd> 移動（連按兩下跑步）</span><span><kbd>A</kbd>/<kbd>J</kbd> 輕拳</span><span><kbd>S</kbd>/<kbd>K</kbd> 重拳</span><span><kbd>A+S</kbd> 上勾拳</span><span><kbd>空白</kbd>/<kbd>D</kbd> 跳</span><span><kbd>F</kbd>/<kbd>L</kbd> 撿／丟武器</span><span><kbd>M</kbd> 音樂開關</span></div>
+ <p class="tonly" style="font-size:15px;margin:0">左半邊拖曳＝搖桿（推到底跑步）・右下：輕、重、跳、撿、上勾</p>
+ <p class="tonly" style="font-size:14px;color:var(--dim);margin:0">七連擊：輕輕輕輕 重重重・走進敵人自動舉起，舉著按「輕」砸地、按「重」丟出去・跑步中按「重」衝上天・球場關按「撿」撿球投籃</p>
+ <p class="konly" style="font-size:14px;color:var(--dim)">七連擊：AAAA SSS・球場關：打球或丟人進球門／籃框得分，F 撿球投籃・走進敵人自動舉起，舉著按 A 砸地、按 S 甩出去・跑步中按 S 衝上天，空中連按繼續追打</p>
  <button id="go" type="button">開打！</button>
 </div>
-</div>
-<div id="pad">
- <div id="dir"><span></span><button data-k="u" type="button">▲</button><span></span><button data-k="l" type="button">◀</button><button data-k="d" type="button">▼</button><button data-k="r" type="button">▶</button></div>
- <div id="act"><button data-k="pick" type="button">撿</button><button data-k="jump" type="button">跳</button><button data-k="atk" type="button">輕</button><button data-k="hvy" type="button">重</button></div>
 </div>
 </main>
 <script>
@@ -68,6 +84,7 @@ const KEY={arrowleft:'l',arrowright:'r',arrowup:'u',arrowdown:'d',a:'atk',j:'atk
 const AT={l:{d:.17,dmg:6,r:64,m:'stun'},h:{d:.3,dmg:12,r:72,m:'launch'},hc:{d:.24,dmg:9,r:70,m:'pop'},hf:{d:.34,dmg:18,r:78,m:'launch'},up:{d:.32,dmg:13,r:62,m:'up'},dash:{d:.4,dmg:13,r:80,m:'up'},air:{d:.22,dmg:8,r:74,m:'pop'}};
 const CODE={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',KeyA:'atk',KeyJ:'atk',KeyS:'hvy',KeyK:'hvy',KeyD:'jump',Space:'jump',KeyF:'pick',KeyL:'pick'};
 const keyOf=e=>CODE[e.code]||KEY[(e.key||'').toLowerCase()];
+const TJ={id:null,run:0};
 let held={},press={},S,running=false,paused=false,last=0;
 // ---------- audio (synthesized, no files) ----------
 const AU={c:null,m:null,mm:null,nb:null,sfx:true,mus:true,next:0,step:0};
@@ -235,6 +252,7 @@ function step(dt){
  if(P.rt>0)P.rt-=dt;
  const mx=(held.r?1:0)-(held.l?1:0),my=(held.d?1:0)-(held.u?1:0);
  if(P.run&&mx!==P.run)P.run=0;
+ if(TJ.run&&mx&&!P.hold)P.run=mx;
  if(press.r||press.l){const d=press.r?1:-1;if(P.rt>0&&P.rd===d)P.run=d;P.rt=.25;P.rd=d}
  if(P.hurt>0){P.hurt-=dt;if(P.hold)release();if(P.ball){P.ball.held=0;P.ball.vx=-P.face*120;P.ball.vz=200;P.ball=null}}
  else{
@@ -248,16 +266,17 @@ function step(dt){
   const A=press.atk,B=press.hvy;
   if(P.hold){
    const e=P.hold;e.tm-=dt;
-   if(A&&!mx)slam(e);else if(B||A&&mx||press.pick||press.jump)throwE(e);else if(e.tm<=0)release();
+   if(A&&!mx)slam(e);else if(B||A&&mx||press.pick||press.jump||press.upc)throwE(e);else if(e.tm<=0)release();
   }else{
    let k=null;
-   if(A&&held.hvy||B&&held.atk)k='up';
+   if(press.upc||A&&held.hvy||B&&held.atk)k='up';
    else if(A||B){
     if(P.z>0)k='air';
     else if(B&&P.run)k='dash';
     else if(A)k='l';
     else k=P.cn>=4?(P.hc<2?'hc':'hf'):'h';
    }
+   if(!k&&press.upc&&P.ball)k='up';
    if(k&&P.ball){shoot();k=null}
    if(k){if(P.atk>0&&k!=='up')P.q=k;else doAtk(k)}
    else if(P.q&&P.atk<=0)doAtk(P.q);
@@ -617,9 +636,31 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{const k=keyOf(e);if(k)held[k]=0});
 addEventListener('blur',()=>{held={};if(running&&!paused)pause()});
-for(const b of document.querySelectorAll('#pad button')){const k=b.dataset.k;
- b.addEventListener('pointerdown',e=>{e.preventDefault();auInit();b.setPointerCapture(e.pointerId);if(!held[k])press[k]=1;held[k]=1;b.classList.add('on')});
- for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{held[k]=0;b.classList.remove('on')});}
+// ---------- touch: detect device + virtual controls ----------
+const root=document.documentElement;
+const isTouch=()=>matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent);
+if(isTouch())root.classList.add('touch');
+addEventListener('touchstart',()=>root.classList.add('touch'),{once:true,passive:true});
+addEventListener('keydown',()=>{if(!matchMedia('(pointer:coarse)').matches)root.classList.remove('touch')},{once:true});
+for(const b of document.querySelectorAll('#btns button')){const k=b.dataset.k;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();auInit();try{b.setPointerCapture(e.pointerId)}catch(_){}if(!held[k])press[k]=1;held[k]=1;b.classList.add('on');navigator.vibrate?.(8)});
+ for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{held[k]=0;b.classList.remove('on')});
+ b.addEventListener('contextmenu',e=>e.preventDefault());}
+{const jz=$('jz'),joy=$('joy'),knob=$('knob');let ox=0,oy=0;
+ const setDir=(d,on)=>{if(on&&!held[d])press[d]=1;held[d]=on?1:0};
+ const clear=()=>{TJ.id=null;TJ.run=0;for(const d of'lrud')held[d]=0;knob.style.transform='';joy.classList.remove('run');joy.style.left=joy.style.top='';joy.style.bottom=''};
+ jz.addEventListener('pointerdown',e=>{e.preventDefault();auInit();if(TJ.id!==null)return;TJ.id=e.pointerId;try{jz.setPointerCapture(e.pointerId)}catch(_){}
+  const r=jz.getBoundingClientRect(),js=joy.offsetWidth;ox=e.clientX;oy=e.clientY;
+  joy.style.left=(e.clientX-r.left-js/2)+'px';joy.style.top=(e.clientY-r.top-js/2)+'px';joy.style.bottom='auto'});
+ jz.addEventListener('pointermove',e=>{if(e.pointerId!==TJ.id)return;
+  const R=joy.offsetWidth/2,dx=e.clientX-ox,dy=e.clientY-oy,d=Math.hypot(dx,dy),m=Math.min(d,R),kx=d?dx/d*m:0,ky=d?dy/d*m:0;
+  knob.style.transform=`translate(${kx}px,${ky}px)`;
+  const t=R*.3;setDir('r',dx>t);setDir('l',dx<-t);setDir('d',dy>t*1.2);setDir('u',dy<-t*1.2);
+  TJ.run=Math.abs(dx)>R*.85?1:0;joy.classList.toggle('run',!!TJ.run)});
+ for(const ev of['pointerup','pointercancel','lostpointercapture'])jz.addEventListener(ev,e=>{if(e.pointerId===TJ.id)clear()});}
+{const fs=$('fs'),el=document.documentElement;
+ if(el.requestFullscreen||el.webkitRequestFullscreen)fs.classList.add('ok');
+ fs.addEventListener('click',async()=>{try{if(document.fullscreenElement){await document.exitFullscreen()}else{await(el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen());await screen.orientation?.lock?.('landscape').catch(()=>{})}}catch(_){fs.classList.remove('ok')}});}
 
 hot?.snapshot(()=>({best}));
 const boot=d=>{if(d?.best>best)best=d.best;requestAnimationFrame(loop)};
