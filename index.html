@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>夜市大亂鬥</title>
 <meta name="claude:search" content="一款橫向捲軸清關打架（beat 'em up）的瀏覽器小遊戲：操控穿白背心和藍白拖的大叔，在台灣夜市街上一路痛扁混混，打出連段、跳踢、撿起板凳和雨傘當武器、把敵人打飛去撞倒其他人。霓虹招牌與紅燈籠的夜市插畫風，支援鍵盤與手機觸控按鈕。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,6 +47,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-height:520px){.touch header{display:none}.touch main{padding:4px}.touch #wrap{width:min(100%,calc((100dvh - 8px)*16/9))}}
 #fs{display:none}.touch #fs.ok{display:inline-block}
 .touch #keys{display:none}
+html,body,button{touch-action:manipulation}*{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}canvas{-webkit-user-drag:none}.touch,.touch *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.touch #wrap,.touch #tc,.touch #jz,.touch #btns,.touch #btns button,.touch canvas{touch-action:none}
 @media(orientation:portrait){.touch main{justify-content:flex-start;padding-top:8px}.touch #tc{position:fixed;top:auto;height:44vh;height:44dvh}.touch #jz{width:50%}.touch #joy{width:36vw;left:6vw;bottom:9vh}.touch #btns{grid-template-columns:repeat(3,18vw);grid-template-rows:repeat(2,18vw);gap:3vw;right:5vw;bottom:9vh}.touch #btns button{font-size:5.2vw}}
 @media(max-height:520px){#over{gap:6px;padding:10px}#over h2{font-size:30px}#over p{font-size:13px!important;max-width:60ch}#go{min-height:44px;font-size:18px;padding:6px 26px}}
 #snd{display:flex;gap:8px;margin-left:auto}#snd button{min-height:40px;padding:4px 14px;border:1px solid #4a2d78;border-radius:999px;background:#241238;color:var(--ink);font-size:15px}#snd button[aria-pressed=false]{color:var(--dim);text-decoration:line-through}
@@ -637,6 +638,15 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{const k=keyOf(e);if(k)held[k]=0});
 addEventListener('blur',()=>{held={};if(running&&!paused)pause()});
 // ---------- touch: detect device + virtual controls ----------
+// iOS (Safari/Chrome) ignores user-scalable=no, so block double-tap zoom and pinch zoom ourselves
+{let lastEnd=0;
+ document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastEnd<350&&e.cancelable)e.preventDefault();lastEnd=now},{passive:false});
+ document.addEventListener('touchstart',e=>{if(e.touches.length>1&&e.cancelable&&!e.target.closest('#tc'))e.preventDefault()},{passive:false});
+ for(const g of['gesturestart','gesturechange','gestureend'])document.addEventListener(g,e=>e.preventDefault(),{passive:false});
+ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+ // stop iOS long-press magnifier / text loupe / callout everywhere except real buttons (they need their click)
+ document.addEventListener('touchstart',e=>{if(e.cancelable&&(!e.target.closest('button')||e.target.closest('#tc')))e.preventDefault()},{passive:false});
+ for(const t of['contextmenu','selectstart','dragstart'])document.addEventListener(t,e=>e.preventDefault());}
 const root=document.documentElement;
 const isTouch=()=>matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent);
 if(isTouch())root.classList.add('touch');
